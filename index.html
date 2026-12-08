@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Uji Cetak IW-J200 - Web Bluetooth</title>
+  <link rel="icon" href="data:,">
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -39,71 +40,7 @@
   <button id="btnPrint">Hubungkan & Cetak Struk</button>
   <div id="status"></div>
 
-  <!-- Import pustaka Web Bluetooth Receipt Printer dan Encoder via ESM -->
-  <script type="module">
-    import WebBluetoothReceiptPrinter from 'https://unpkg.com/@point-of-sale/web-bluetooth-receipt-printer@latest/dist/web-bluetooth-receipt-printer.js';
-    import ReceiptPrinterEncoder from 'https://unpkg.com/@point-of-sale/receipt-printer-encoder@latest/dist/receipt-printer-encoder.js';
-
-    const btnPrint = document.getElementById('btnPrint');
-    const statusDiv = document.getElementById('status');
-
-    btnPrint.addEventListener('click', async () => {
-      try {
-        statusDiv.innerText = 'Mencari printer Bluetooth...';
-        btnPrint.disabled = true;
-
-        // 1. Inisialisasi Driver Printer
-        const printer = new WebBluetoothReceiptPrinter();
-
-        // 2. Minta izin & hubungkan ke printer IW-J200
-        await printer.connect();
-        statusDiv.innerText = 'Terhubung! Menyiapkan data cetak...';
-
-        // 3. Buat Format Struk ESC/POS (Lebar Kertas 58mm / 80mm)
-        const encoder = new ReceiptPrinterEncoder({
-          language: 'esc-pos',
-          width: 32 // Standar karakter per baris untuk kertas 58mm
-        });
-
-        const command = encoder
-          .initialize()
-          .align('center')
-          .line('TOKO SERBA ADA')
-          .line('Jl. Contoh No. 123')
-          .line('--------------------------------')
-          .align('left')
-          .line('Item A              x1  Rp 10.000')
-          .line('Item B              x2  Rp 20.000')
-          .line('--------------------------------')
-          .align('right')
-          .bold(true)
-          .line('TOTAL: Rp 30.000')
-          .bold(false)
-          .line('--------------------------------')
-          .align('center')
-          .line('Terima Kasih!')
-          .line('Selamat Belanja Kembali')
-          .newline()
-          .newline()
-          .newline() // Spasi agar kertas keluar dari cutter
-          .encode();
-
-        // 4. Kirim perintah cetak ke printer
-        await printer.print(command);
-
-        statusDiv.innerText = 'Berhasil mencetak!';
-
-        // 5. Putuskan koneksi setelah selesai
-        await printer.disconnect();
-
-      } catch (error) {
-        console.error(error);
-        statusDiv.innerText = 'Gagal: ' + error.message;
-      } finally {
-        btnPrint.disabled = false;
-      }
-    });
-  </script>
+  <script type="module" src="app.js"></script>
 
 </body>
 </html>
